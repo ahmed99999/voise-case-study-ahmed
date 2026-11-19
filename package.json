@@ -1,0 +1,15 @@
+{
+  "name": "voice-case-study",
+  "private": true,
+  "packageManager": "pnpm@11.24.0",
+  "engines": {
+    "node": ">=24"
+  },
+  "scripts": {
+    "dev": "pnpm -r --parallel dev",
+    "check": "pnpm -r check",
+    "test": "pnpm -r test",
+    "build": "pnpm --filter @voice/frontend build",
+    "client:generate": "pnpm --filter @voice/backend openapi:export && pnpm --filter @voice/frontend client:generate"
+  }
+}
