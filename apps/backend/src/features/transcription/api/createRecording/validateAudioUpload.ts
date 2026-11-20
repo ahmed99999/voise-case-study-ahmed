@@ -1,7 +1,10 @@
 import { HttpStatusCode } from 'axios';
 import { audioSchema } from '@voice/contracts';
 import { attempt, Err, Ok, type Result } from '../../../../shared/result.ts';
-import type { UploadError } from "./errors.ts";
+type UploadError = {
+    status: HttpStatusCode.BadRequest | HttpStatusCode.ContentTooLarge | HttpStatusCode.UnsupportedMediaType;
+    message: string;
+};
 
 export async function validateAudioUpload(request: Request): Promise<Result<File, UploadError>> {
     const contentType = request.headers.get('content-type')?.split(';')[0].trim().toLowerCase();

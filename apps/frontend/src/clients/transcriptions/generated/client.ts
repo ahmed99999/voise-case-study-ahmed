@@ -5,55 +5,180 @@
  * OpenAPI spec version: 1.0.0
  */
 import { transcriptionOrvalMutator } from '../axiosInstance.ts';
-export type CreateTranscriptionBody = {
-  /** Non-empty WebM, MP4, or Ogg recording up to 10 MiB. */
+export type CreateRecordingBody = {
   audio: Blob | File;
 };
 
-export type CreateTranscription200 = {
-  text: string;
+export type CreateRecording201Status = typeof CreateRecording201Status[keyof typeof CreateRecording201Status];
+
+
+export const CreateRecording201Status = {
+  UPLOADED: 'UPLOADED',
+  TRANSCRIBING: 'TRANSCRIBING',
+  TRANSCRIBED: 'TRANSCRIBED',
+  FAILED: 'FAILED',
+} as const;
+
+export type CreateRecording201 = {
+  id: string;
+  status: CreateRecording201Status;
+  createdAt: string;
+  mimeType: string;
+  /** @exclusiveMinimum 0 */
+  sizeBytes: number;
+  /** @nullable */
+  transcript: string | null;
+  /** @nullable */
+  errorMessage: string | null;
 };
 
-export type CreateTranscription400 = {
+export type CreateRecording400 = {
   message: string;
 };
 
-export type CreateTranscription413 = {
+export type CreateRecording413 = {
   message: string;
 };
 
-export type CreateTranscription415 = {
+export type CreateRecording415 = {
   message: string;
 };
 
-export type CreateTranscription502 = {
+export type CreateRecording500 = {
   message: string;
 };
 
-export type CreateTranscription503 = {
+export type ListRecordings200ItemStatus = typeof ListRecordings200ItemStatus[keyof typeof ListRecordings200ItemStatus];
+
+
+export const ListRecordings200ItemStatus = {
+  UPLOADED: 'UPLOADED',
+  TRANSCRIBING: 'TRANSCRIBING',
+  TRANSCRIBED: 'TRANSCRIBED',
+  FAILED: 'FAILED',
+} as const;
+
+export type ListRecordings200Item = {
+  id: string;
+  status: ListRecordings200ItemStatus;
+  createdAt: string;
+  mimeType: string;
+  /** @exclusiveMinimum 0 */
+  sizeBytes: number;
+};
+
+export type GetRecording200Status = typeof GetRecording200Status[keyof typeof GetRecording200Status];
+
+
+export const GetRecording200Status = {
+  UPLOADED: 'UPLOADED',
+  TRANSCRIBING: 'TRANSCRIBING',
+  TRANSCRIBED: 'TRANSCRIBED',
+  FAILED: 'FAILED',
+} as const;
+
+export type GetRecording200 = {
+  id: string;
+  status: GetRecording200Status;
+  createdAt: string;
+  mimeType: string;
+  /** @exclusiveMinimum 0 */
+  sizeBytes: number;
+  /** @nullable */
+  transcript: string | null;
+  /** @nullable */
+  errorMessage: string | null;
+};
+
+export type GetRecording400 = {
   message: string;
 };
 
-export type CreateTranscription504 = {
+export type GetRecording404 = {
+  message: string;
+};
+
+export type TranscribeRecording200Status = typeof TranscribeRecording200Status[keyof typeof TranscribeRecording200Status];
+
+
+export const TranscribeRecording200Status = {
+  UPLOADED: 'UPLOADED',
+  TRANSCRIBING: 'TRANSCRIBING',
+  TRANSCRIBED: 'TRANSCRIBED',
+  FAILED: 'FAILED',
+} as const;
+
+export type TranscribeRecording200 = {
+  id: string;
+  status: TranscribeRecording200Status;
+  createdAt: string;
+  mimeType: string;
+  /** @exclusiveMinimum 0 */
+  sizeBytes: number;
+  /** @nullable */
+  transcript: string | null;
+  /** @nullable */
+  errorMessage: string | null;
+};
+
+export type TranscribeRecording400 = {
+  message: string;
+};
+
+export type TranscribeRecording404 = {
+  message: string;
+};
+
+export type TranscribeRecording409 = {
   message: string;
 };
 
 export const getVoiceNotesAPI = () => {
 /**
- * @summary Transcribe a recording
+ * @summary Save and transcribe a microphone recording
  */
-const createTranscription = (
-    createTranscriptionBody: CreateTranscriptionBody,
+const createRecording = (
+    createRecordingBody: CreateRecordingBody,
  ) => {const formData = new FormData();
-formData.append(`audio`, createTranscriptionBody.audio);
+formData.append(`audio`, createRecordingBody.audio);
 
-      return transcriptionOrvalMutator<CreateTranscription200>(
-      {url: `/api/transcriptions`, method: 'POST',
+      return transcriptionOrvalMutator<CreateRecording201>(
+      {url: `/api/recordings`, method: 'POST',
       headers: {'Content-Type': 'multipart/form-data', },
        data: formData
     },
       );
     }
 
-return {createTranscription}};
-export type CreateTranscriptionResult = NonNullable<Awaited<ReturnType<ReturnType<typeof getVoiceNotesAPI>['createTranscription']>>>
+const listRecordings = (
+
+ ) => {
+      return transcriptionOrvalMutator<ListRecordings200Item[]>(
+      {url: `/api/recordings`, method: 'GET'
+    },
+      );
+    }
+
+const getRecording = (
+    id: string,
+ ) => {
+      return transcriptionOrvalMutator<GetRecording200>(
+      {url: `/api/recordings/${id}`, method: 'GET'
+    },
+      );
+    }
+
+const transcribeRecording = (
+    id: string,
+ ) => {
+      return transcriptionOrvalMutator<TranscribeRecording200>(
+      {url: `/api/recordings/${id}/transcribe`, method: 'POST'
+    },
+      );
+    }
+
+return {createRecording,listRecordings,getRecording,transcribeRecording}};
+export type CreateRecordingResult = NonNullable<Awaited<ReturnType<ReturnType<typeof getVoiceNotesAPI>['createRecording']>>>
+export type ListRecordingsResult = NonNullable<Awaited<ReturnType<ReturnType<typeof getVoiceNotesAPI>['listRecordings']>>>
+export type GetRecordingResult = NonNullable<Awaited<ReturnType<ReturnType<typeof getVoiceNotesAPI>['getRecording']>>>
+export type TranscribeRecordingResult = NonNullable<Awaited<ReturnType<ReturnType<typeof getVoiceNotesAPI>['transcribeRecording']>>>

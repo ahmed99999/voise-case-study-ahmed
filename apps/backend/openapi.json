@@ -9,10 +9,10 @@
     "parameters": {}
   },
   "paths": {
-    "/api/transcriptions": {
+    "/api/recordings": {
       "post": {
-        "operationId": "createTranscription",
-        "summary": "Transcribe a recording",
+        "operationId": "createRecording",
+        "summary": "Save and transcribe a microphone recording",
         "requestBody": {
           "required": true,
           "content": {
@@ -25,8 +25,7 @@
                 "properties": {
                   "audio": {
                     "type": "string",
-                    "format": "binary",
-                    "description": "Non-empty WebM, MP4, or Ogg recording up to 10 MiB."
+                    "format": "binary"
                   }
                 }
               }
@@ -34,19 +33,55 @@
           }
         },
         "responses": {
-          "200": {
-            "description": "Completed transcription",
+          "201": {
+            "description": "Saved recording with transcription outcome",
             "content": {
               "application/json": {
                 "schema": {
                   "type": "object",
                   "properties": {
-                    "text": {
+                    "id": {
+                      "type": "string",
+                      "format": "uuid"
+                    },
+                    "status": {
+                      "type": "string",
+                      "enum": [
+                        "UPLOADED",
+                        "TRANSCRIBING",
+                        "TRANSCRIBED",
+                        "FAILED"
+                      ]
+                    },
+                    "createdAt": {
+                      "type": "string",
+                      "format": "date-time"
+                    },
+                    "mimeType": {
                       "type": "string"
+                    },
+                    "sizeBytes": {
+                      "type": "integer",
+                      "minimum": 0,
+                      "exclusiveMinimum": true
+                    },
+                    "transcript": {
+                      "type": "string",
+                      "nullable": true
+                    },
+                    "errorMessage": {
+                      "type": "string",
+                      "nullable": true
                     }
                   },
                   "required": [
-                    "text"
+                    "id",
+                    "status",
+                    "createdAt",
+                    "mimeType",
+                    "sizeBytes",
+                    "transcript",
+                    "errorMessage"
                   ]
                 }
               }
@@ -106,8 +141,150 @@
               }
             }
           },
-          "502": {
-            "description": "Transcription provider failed",
+          "500": {
+            "description": "Could not save the recording",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "message": {
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "message"
+                  ]
+                }
+              }
+            }
+          }
+        }
+      },
+      "get": {
+        "operationId": "listRecordings",
+        "responses": {
+          "200": {
+            "description": "Recordings ordered newest first",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "properties": {
+                      "id": {
+                        "type": "string",
+                        "format": "uuid"
+                      },
+                      "status": {
+                        "type": "string",
+                        "enum": [
+                          "UPLOADED",
+                          "TRANSCRIBING",
+                          "TRANSCRIBED",
+                          "FAILED"
+                        ]
+                      },
+                      "createdAt": {
+                        "type": "string",
+                        "format": "date-time"
+                      },
+                      "mimeType": {
+                        "type": "string"
+                      },
+                      "sizeBytes": {
+                        "type": "integer",
+                        "minimum": 0,
+                        "exclusiveMinimum": true
+                      }
+                    },
+                    "required": [
+                      "id",
+                      "status",
+                      "createdAt",
+                      "mimeType",
+                      "sizeBytes"
+                    ]
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/recordings/{id}": {
+      "get": {
+        "operationId": "getRecording",
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "required": true,
+            "name": "id",
+            "in": "path"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Saved recording",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "id": {
+                      "type": "string",
+                      "format": "uuid"
+                    },
+                    "status": {
+                      "type": "string",
+                      "enum": [
+                        "UPLOADED",
+                        "TRANSCRIBING",
+                        "TRANSCRIBED",
+                        "FAILED"
+                      ]
+                    },
+                    "createdAt": {
+                      "type": "string",
+                      "format": "date-time"
+                    },
+                    "mimeType": {
+                      "type": "string"
+                    },
+                    "sizeBytes": {
+                      "type": "integer",
+                      "minimum": 0,
+                      "exclusiveMinimum": true
+                    },
+                    "transcript": {
+                      "type": "string",
+                      "nullable": true
+                    },
+                    "errorMessage": {
+                      "type": "string",
+                      "nullable": true
+                    }
+                  },
+                  "required": [
+                    "id",
+                    "status",
+                    "createdAt",
+                    "mimeType",
+                    "sizeBytes",
+                    "transcript",
+                    "errorMessage"
+                  ]
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid recording ID",
             "content": {
               "application/json": {
                 "schema": {
@@ -124,8 +301,98 @@
               }
             }
           },
-          "503": {
-            "description": "Transcription provider is rate limited",
+          "404": {
+            "description": "Recording not found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "message": {
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "message"
+                  ]
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/recordings/{id}/transcribe": {
+      "post": {
+        "operationId": "transcribeRecording",
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "required": true,
+            "name": "id",
+            "in": "path"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Recording with the outcome of the attempt",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "id": {
+                      "type": "string",
+                      "format": "uuid"
+                    },
+                    "status": {
+                      "type": "string",
+                      "enum": [
+                        "UPLOADED",
+                        "TRANSCRIBING",
+                        "TRANSCRIBED",
+                        "FAILED"
+                      ]
+                    },
+                    "createdAt": {
+                      "type": "string",
+                      "format": "date-time"
+                    },
+                    "mimeType": {
+                      "type": "string"
+                    },
+                    "sizeBytes": {
+                      "type": "integer",
+                      "minimum": 0,
+                      "exclusiveMinimum": true
+                    },
+                    "transcript": {
+                      "type": "string",
+                      "nullable": true
+                    },
+                    "errorMessage": {
+                      "type": "string",
+                      "nullable": true
+                    }
+                  },
+                  "required": [
+                    "id",
+                    "status",
+                    "createdAt",
+                    "mimeType",
+                    "sizeBytes",
+                    "transcript",
+                    "errorMessage"
+                  ]
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid recording ID",
             "content": {
               "application/json": {
                 "schema": {
@@ -142,8 +409,26 @@
               }
             }
           },
-          "504": {
-            "description": "Transcription provider timed out",
+          "404": {
+            "description": "Recording not found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "message": {
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "message"
+                  ]
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Transcription already in progress",
             "content": {
               "application/json": {
                 "schema": {
