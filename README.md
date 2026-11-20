@@ -1,23 +1,46 @@
 # Voice Notes
 
-Record audio from your microphone and get a transcript when you stop. The recorder stops automatically after two minutes. If transcription fails, you can retry the same recording while the page is open.
+Record up to two minutes of audio, get a transcript, and revisit saved recordings. If transcription fails, retry from the recording page using the saved audio.
 
 ## Run locally
 
-Requires Node.js 24 and pnpm 11.24.0.
+Requires Node.js 24, pnpm 11.24.0, and Docker running through OrbStack or Docker Desktop. Run the commands below from the repo root.
 
-```sh
-pnpm install
-cp apps/backend/.env.example apps/backend/.env
-```
+1. Install dependencies and configure the backend environment.
 
-Create a [Groq API key](https://console.groq.com/keys) and set it in `apps/backend/.env`.
+   ```sh
+   pnpm install
+   cp -n apps/backend/.env.example apps/backend/.env
+   ```
 
-```dotenv
-GROQ_API_KEY=gsk_replace_me
-```
+   Set `GROQ_API_KEY` in `apps/backend/.env` using a [Groq API key](https://console.groq.com/keys). If you already have an env file, keep your key and add these settings if they are missing:
 
-Run `pnpm dev` and open the localhost URL printed by Vite. Allow microphone access, record a short sentence, then select **Stop and transcribe**. Use localhost or HTTPS for microphone access.
+   ```dotenv
+   DATABASE_URL=postgresql://voice:voice@localhost:5433/voice_notes
+   RECORDINGS_DIRECTORY=./data/recordings
+   ```
+
+2. Start PostgreSQL and apply the migration.
+
+   ```sh
+   docker compose up -d --wait postgres
+   pnpm db:migrate
+   ```
+
+3. Start the frontend and backend.
+
+   ```sh
+   pnpm dev
+   ```
+
+Open the localhost URL printed by Vite, allow microphone access, and select **Stop and transcribe** when you’re done.
+
+## Architecture and trade-offs
+
+- React and code-based TanStack Router handle navigation. TanStack Query uses an Orval-generated Axios client to call the Hono API.
+- Prisma and Postgres store recording IDs, metadata, status, and transcripts. Audio lives in a configurable server directory. This demo has a single shared history.
+- A single upload saves the audio and waits for Groq. The recorder page shows progress, then opens the saved recording without reloading. If Groq fails, the same response carries the recording ID and failure status so the user can retry.
+- Waiting in one request keeps the short-audio flow simple. The user waits on the recorder page, and Groq has a 30-second deadline. For longer jobs or automatic recovery after a restart, I’d return the ID immediately, let a background worker process a durable queue, and have the detail page poll for the result.
 
 ## Checks
 
@@ -27,21 +50,4 @@ pnpm test
 pnpm build
 ```
 
-The API tests exercise the Hono route with a stub transcription service. The frontend recorder tests use a fake microphone. Both run without credentials.
-
-## Architecture
-
-- `apps/frontend` uses React, Vite, shadcn/ui conventions, and TanStack Query. MediaRecorder collects the audio and a mutation uses the Orval-generated Axios client for upload and retry.
-- `apps/backend` exposes `POST /api/transcriptions`. It accepts multipart form data with an `audio` file and returns `{ "text": "..." }`. Vite proxies requests under `/api` to Hono locally. The API uses Axios to send the file to Groq Whisper Large v3 Turbo with the server-side key.
-- The API entry point mounts the transcription API and starts Hono. Each endpoint owns its contract, handler, and tests under the feature’s `api/` directory. The transcription route limits the request body, validates the upload with Zod, and calls `TranscriptionService`. Services return a shared `Result`, which the route translates into an HTTP response. A single Groq service owns the Axios client, and `apps/backend/src/features/transcription/repository` is reserved for persistence.
-- `packages/contracts` shares Zod validation for audio and JSON responses. The API independently enforces the upload limit.
-
-## Trade-offs and next steps
-
-This first version holds recordings and transcripts in browser memory. Reloading clears them. Audio is sent to Groq for transcription. The app caps uploads at 10 MiB, accepts browser recordings in WebM, MP4, or Ogg, and gives the upstream request 30 seconds. Files are buffered for this short, single-request flow. Provider quotas also apply.
-
-For history, use Prisma and Postgres for recording metadata, transcript text, and processing status, with object storage for the audio. Save the audio before transcription so a provider failure can be retried from history. Add ownership checks before exposing personal recordings to multiple users.
-
-## OpenAPI and client generation
-
-The running API serves the spec at `/api/openapi.json`. After changing the route contract, run `pnpm client:generate` from the workspace root. This exports `apps/backend/openapi.json` and regenerates the Axios client under `apps/frontend/src/clients/transcriptions/generated`. Generation works offline with dependencies installed and requires no API key or running server. Include both generated files when changing the contract.
+The tests use a fake microphone and stubbed backend dependencies. The API serves OpenAPI at `/api/openapi.json`. Run `pnpm client:generate` after changing an API contract.
