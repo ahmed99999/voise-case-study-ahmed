@@ -4,3 +4,5 @@ dist/
 .env.*
 !.env.example
 .pnpm-store/
+/apps/backend/src/generated/prisma/
+/apps/backend/data/

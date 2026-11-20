@@ -7,9 +7,11 @@
   },
   "scripts": {
     "dev": "pnpm -r --parallel dev",
-    "check": "pnpm -r check",
+    "check": "pnpm db:generate && pnpm -r check",
     "test": "pnpm -r test",
     "build": "pnpm --filter @voice/frontend build",
-    "client:generate": "pnpm --filter @voice/backend openapi:export && pnpm --filter @voice/frontend client:generate"
+    "client:generate": "pnpm --filter @voice/backend openapi:export && pnpm --filter @voice/frontend client:generate",
+    "db:generate": "pnpm --filter @voice/backend db:generate",
+    "db:migrate": "pnpm --filter @voice/backend db:migrate"
   }
 }

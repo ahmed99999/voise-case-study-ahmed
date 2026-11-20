@@ -1,0 +1,31 @@
+generator client {
+  provider            = "prisma-client"
+  output              = "../src/generated/prisma"
+  importFileExtension = "ts"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+enum RecordingStatus {
+  UPLOADED
+  TRANSCRIBING
+  TRANSCRIBED
+  FAILED
+}
+
+model Recording {
+  id                     String          @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  storageKey             String          @unique
+  mimeType               String
+  sizeBytes              Int
+  status                 RecordingStatus @default(UPLOADED)
+  transcript             String?
+  errorMessage           String?
+  transcriptionStartedAt DateTime?
+  createdAt              DateTime        @default(now())
+  updatedAt              DateTime        @updatedAt
+
+  @@index([createdAt, id])
+}
