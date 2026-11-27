@@ -6,8 +6,7 @@
     "dev": "vite",
     "build": "tsc && vite build",
     "check": "tsc",
-    "test": "node --test \"src/**/*.spec.ts\"",
-    "client:generate": "orval --config ./src/clients/orval.config.ts"
+    "test": "node --test \"src/**/*.spec.ts\""
   },
   "dependencies": {
     "@tanstack/react-query": "^5.90.0",
@@ -18,8 +17,8 @@
     "react": "^19.2.0",
     "react-dom": "^19.2.0",
     "tailwind-merge": "^3.0.0",
-    "axios": "^1.13.0",
-    "@tanstack/react-router": "^1.0.0"
+    "@tanstack/react-router": "^1.0.0",
+    "@orpc/client": "^1.0.0"
   },
   "devDependencies": {
     "@tailwindcss/vite": "^4.1.0",
@@ -29,7 +28,6 @@
     "@vitejs/plugin-react": "^5.1.0",
     "tailwindcss": "^4.1.0",
     "typescript": "^5.9.0",
-    "vite": "^7.2.0",
-    "orval": "8.30.0"
+    "vite": "^7.2.0"
   }
 }

@@ -65,7 +65,7 @@ export function recordingsService({
         async transcribe(id: string) {
             const recording = await recordingsRepository.find(id);
             if (!recording) {
-                return Err('notFound' as const);
+                return Err('notFound');
             }
             if (recording.status === 'TRANSCRIBED') {
                 return Ok(toRecording(recording));
@@ -75,11 +75,11 @@ export function recordingsService({
             const expiredBefore = new Date(startedAt.getTime() - attemptLeaseMs);
             const { count } = await recordingsRepository.claim(id, startedAt, expiredBefore);
             if (count === 0) {
-                return Err('busy' as const);
+                return Err('busy');
             }
 
             const updated = await finishTranscription(recording, startedAt);
-            return updated ? Ok(updated) : Err('notFound' as const);
+            return updated ? Ok(updated) : Err('notFound');
         },
     };
 }

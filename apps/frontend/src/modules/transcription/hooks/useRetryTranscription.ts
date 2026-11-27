@@ -1,5 +1,5 @@
 import { useMutation, useQueryClient } from '@tanstack/react-query';
-import { transcribeRecording } from '@/clients/transcriptions/client.ts';
+import { recordingsRpc } from '@/clients/transcriptions/rpcClient.ts';
 import { getRecordingQueryKey } from './useRecording.ts';
 import { getRecordingsQueryKey } from './useRecordings.ts';
 
@@ -12,7 +12,7 @@ export function useRetryTranscription() {
 
     return useMutation({
         mutationKey: getRetryTranscriptionMutationKey(),
-        mutationFn: transcribeRecording,
+        mutationFn: (id: string) => recordingsRpc.recordings.retryTranscription({ id }),
         onSuccess: recording => {
             queryClient.setQueryData(getRecordingQueryKey(recording.id), recording);
         },

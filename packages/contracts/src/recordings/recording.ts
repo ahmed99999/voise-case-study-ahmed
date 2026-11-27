@@ -1,7 +1,7 @@
 import { z } from 'zod';
 
 export const recordingIdSchema = z.uuid();
-export const recordingStatusSchema = z.enum(['UPLOADED', 'TRANSCRIBING', 'TRANSCRIBED', 'FAILED']);
+const recordingStatusSchema = z.enum(['UPLOADED', 'TRANSCRIBING', 'TRANSCRIBED', 'FAILED']);
 
 export const recordingSchema = z.object({
     id: recordingIdSchema,
@@ -13,5 +13,4 @@ export const recordingSchema = z.object({
     errorMessage: z.string().nullable(),
 });
 
-export const recordingsSchema = z.array(recordingSchema.omit({ transcript: true, errorMessage: true }));
 export type Recording = z.infer<typeof recordingSchema>;

@@ -1,9 +1,9 @@
-import type { Recording } from '@voice/contracts';
+import type { ListRecordingsResponse, Recording } from '@voice/contracts';
 import type { RecordingsRepository } from '../repository/recordingsRepository.ts';
 import { attemptLeaseMs, interruptedMessage } from '../constants/transcriptionAttempt.ts';
 
 type SavedRecording = NonNullable<Awaited<ReturnType<RecordingsRepository['find']>>>;
-type RecordingSummary = Omit<Recording, 'transcript' | 'errorMessage'>;
+type RecordingSummary = ListRecordingsResponse[number];
 
 export function toRecordingSummary(recording: Pick<SavedRecording, keyof RecordingSummary | 'transcriptionStartedAt'>): RecordingSummary {
     const { id, status, createdAt, mimeType, sizeBytes, transcriptionStartedAt } = recording;

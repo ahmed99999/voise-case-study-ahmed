@@ -1,5 +1,5 @@
 import { useQuery } from '@tanstack/react-query';
-import { listRecordings } from '@/clients/transcriptions/client.ts';
+import { recordingsRpc } from '@/clients/transcriptions/rpcClient.ts';
 
 export function getRecordingsQueryKey() {
     return ['recordings'] as const;
@@ -8,6 +8,6 @@ export function getRecordingsQueryKey() {
 export function useRecordings() {
     return useQuery({
         queryKey: getRecordingsQueryKey(),
-        queryFn: listRecordings,
+        queryFn: ({ signal }) => recordingsRpc.recordings.list(undefined, { signal }),
     });
 }

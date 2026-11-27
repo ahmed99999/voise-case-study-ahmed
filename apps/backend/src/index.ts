@@ -1,16 +1,13 @@
 import { serve } from '@hono/node-server';
 import { HttpStatusCode } from 'axios';
 import { Hono } from 'hono';
-import { transcriptionApi } from './features/transcription/api/index.ts';
-import { createOpenApiDocument } from './openapi/document.ts';
+import { recordingsApi } from './features/transcription/rpc/index.ts';
 
 const app = new Hono();
 const hostname = '127.0.0.1';
 const port = 3001;
 
-app.get('/api/openapi.json', c => c.json(createOpenApiDocument()));
-
-app.route('/', transcriptionApi);
+app.route('/', recordingsApi);
 
 app.onError((error, c) => {
     console.error('Request failed', c.req.method, c.req.path, error.name);

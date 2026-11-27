@@ -7,7 +7,6 @@
     "start": "node --env-file-if-exists=.env src/index.ts",
     "check": "tsc",
     "test": "node --test \"src/**/*.test.ts\"",
-    "openapi:export": "node src/openapi/export.ts",
     "db:generate": "prisma generate",
     "db:migrate": "prisma migrate deploy"
   },
@@ -17,15 +16,16 @@
     "hono": "^4.10.0",
     "zod": "^4.1.0",
     "axios": "^1.13.0",
-    "@asteasolutions/zod-to-openapi": "^8.1.0",
     "@prisma/client": "^7.0.0",
     "@prisma/adapter-pg": "^7.0.0",
     "pg": "^8.0.0",
-    "dotenv": "^17.0.0"
+    "dotenv": "^17.0.0",
+    "@orpc/server": "^1.0.0"
   },
   "devDependencies": {
     "@types/node": "^24.0.0",
     "typescript": "^5.9.0",
-    "prisma": "^7.0.0"
+    "prisma": "^7.0.0",
+    "@orpc/client": "^1.0.0"
   }
 }

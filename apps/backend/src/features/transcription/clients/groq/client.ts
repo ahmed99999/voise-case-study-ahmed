@@ -1,8 +1,10 @@
 import axios from 'axios';
-import { getAudioExtension, transcriptSchema } from '@voice/contracts';
+import { getAudioExtension } from '@voice/contracts';
+import { z } from 'zod';
 import { environment } from '../../../../environment.ts';
 
 export const groqRequestTimeoutMs = 30_000;
+const transcriptSchema = z.object({ text: z.string().trim() });
 
 export function createGroqClient(apiKey: string) {
     const client = axios.create({

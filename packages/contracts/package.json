@@ -2,6 +2,13 @@
   "name": "@voice/contracts",
   "private": true,
   "type": "module",
-  "exports": "./src/index.ts",
-  "dependencies": { "zod": "^4.1.0" }
+  "exports": {
+    ".": "./src/index.ts",
+    "./recordings/endpoints/createRecording": "./src/recordings/endpoints/createRecording.ts",
+    "./recordings/rpc": "./src/recordings/contract.ts"
+  },
+  "dependencies": {
+    "@orpc/contract": "1.16.4",
+    "zod": "^4.1.0"
+  }
 }
