@@ -37,7 +37,7 @@ Open the localhost URL printed by Vite, allow microphone access, and select **St
 
 ## Architecture and trade-offs
 
-- React and code-based TanStack Router handle navigation. TanStack Query uses an Orval-generated Axios client to call the Hono API.
+- React and code-based TanStack Router handle navigation. TanStack Query calls typed oRPC procedures mounted on Hono under `/rpc`.
 - Prisma and Postgres store recording IDs, metadata, status, and transcripts. Audio lives in a configurable server directory. This demo has a single shared history.
 - A single upload saves the audio and waits for Groq. The recorder page shows progress, then opens the saved recording without reloading. If Groq fails, the same response carries the recording ID and failure status so the user can retry.
 - Waiting in one request keeps the short-audio flow simple. The user waits on the recorder page, and Groq has a 30-second deadline. For longer jobs or automatic recovery after a restart, I’d return the ID immediately, let a background worker process a durable queue, and have the detail page poll for the result.
@@ -50,4 +50,4 @@ pnpm test
 pnpm build
 ```
 
-The tests use a fake microphone and stubbed backend dependencies. The API serves OpenAPI at `/api/openapi.json`. Run `pnpm client:generate` after changing an API contract.
+The tests use a fake microphone and stubbed backend dependencies. The frontend and backend share the oRPC contract from `@voice/contracts`.
